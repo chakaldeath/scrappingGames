@@ -96,9 +96,19 @@ for (const juego of juegos) {
     const hasGamePrice = typeof precioGameMap[juego.id] === 'number';
     const badgeHtml = hasGamePrice ? `<div class="game-badge" title="Precio Game disponible">✔</div>` : '';
 
+    // Calculate coupon badge (Vale vs Efectivo difference percentage)
+    let couponBadgeHtml = '';
+    if (typeof juego.precioVale === 'number' && typeof juego.precioEfectivo === 'number' && juego.precioEfectivo > 0) {
+        const diferenciaPorcentaje = Math.round(((juego.precioVale - juego.precioEfectivo) / juego.precioEfectivo) * 100);
+        if (diferenciaPorcentaje > 0) {
+            couponBadgeHtml = `<div class="coupon-badge" title="Diferencia Vale vs Efectivo">+${diferenciaPorcentaje}%</div>`;
+        }
+    }
+
     card.innerHTML = `
 
 		${badgeHtml}
+		${couponBadgeHtml}
 		<img
 			src="${juego.imagen}"
 			alt="${juego.nombre}"
