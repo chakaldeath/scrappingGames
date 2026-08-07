@@ -51,6 +51,12 @@ if (Test-Path $juegosJson) {
 }
 
 # ==========================================
+# FILTRAR: Mantener solo juegos en idList.txt actual
+# ==========================================
+
+$juegos = @($juegos | Where-Object { $ids -contains $_.id })
+
+# ==========================================
 # Cargar historial
 # ==========================================
 
