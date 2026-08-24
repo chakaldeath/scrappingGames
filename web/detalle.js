@@ -4,8 +4,27 @@ const id = params.get("id");
 
 const juego = juegos.find(g => g.id == id);
 
-// Generate barcode
-JsBarcode("#barcode", id, {
+// Normalize barcode: convert UPC-A (12 digits) to EAN-13 format
+function normalizeBarcode(barcode) {
+  barcode = String(barcode).trim();
+  
+  // If it has 12 digits, it's UPC-A, add 0 at the beginning to make EAN-13
+  if (barcode.length === 12) {
+    barcode = '0' + barcode;
+  }
+  
+  // If it has 13 digits but doesn't start with 0, it's likely a scanner error
+  // Remove the extra digit at the end and add 0 at the beginning
+  if (barcode.length === 13 && barcode[0] !== '0') {
+    barcode = '0' + barcode.slice(0, 12);
+  }
+  
+  return barcode;
+}
+
+// Generate barcode with normalized ID
+const normalizedId = normalizeBarcode(id);
+JsBarcode("#barcode", normalizedId, {
     format: "EAN13",
     width: 2,
     height: 60,
