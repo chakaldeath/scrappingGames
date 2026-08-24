@@ -8,15 +8,26 @@ const juego = juegos.find(g => g.id == id);
 function normalizeBarcode(barcode) {
   barcode = String(barcode).trim();
   
-  // If it has 12 digits, it's UPC-A, add 0 at the beginning to make EAN-13
-  if (barcode.length === 12) {
-    barcode = '0' + barcode;
+  // If it has 13 digits, it's already valid EAN-13, don't modify
+  if (barcode.length === 13) {
+    return barcode;
   }
   
-  // If it has 13 digits but doesn't start with 0, it's likely a scanner error
-  // Remove the extra digit at the end and add 0 at the beginning
-  if (barcode.length === 13 && barcode[0] !== '0') {
-    barcode = '0' + barcode.slice(0, 12);
+  // If it has 11 digits, add 0 at the end
+  if (barcode.length === 11) {
+    barcode = barcode + '0';
+  }
+  
+  // If it has 12 digits
+  if (barcode.length === 12) {
+    // If it starts with 0, add 0 at the beginning (UPC-A to EAN-13)
+    if (barcode[0] === '0') {
+      barcode = '0' + barcode;
+    } 
+    // If it doesn't start with 0, add 0 at the end
+    else {
+      barcode = barcode + '0';
+    }
   }
   
   return barcode;
