@@ -126,11 +126,36 @@ if (inputEl && typeof gamePriceStored === 'number') {
     inputEl.value = String(gamePriceStored);
 }
 
-// Utility for formatted now
+// Utility for formatted now with day of week
 function nowFormatted() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2,'0');
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const diaSemana = diasSemana[d.getDay()];
+  return `${diaSemana} ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+// Utility to add day of week to dates without it
+function formatDateWithDay(fechaStr) {
+  // Check if fecha already has day of week (starts with 3 letters)
+  const diasSemanaAbr = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  if (diasSemanaAbr.some(dia => fechaStr.startsWith(dia))) {
+    return fechaStr; // Already has day of week
+  }
+  
+  // Parse the date string (format: YYYY-MM-DD HH:MM:SS)
+  const partes = fechaStr.trim().split(' ');
+  if (partes.length < 2) return fechaStr; // Invalid format
+  
+  const fecha = partes[0]; // YYYY-MM-DD
+  const hora = partes[1];  // HH:MM:SS
+  
+  // Create date object (JavaScript months are 0-indexed)
+  const [año, mes, dia] = fecha.split('-').map(Number);
+  const d = new Date(año, mes - 1, dia);
+  
+  const diaSemana = diasSemanaAbr[d.getDay()];
+  return `${diaSemana} ${fecha} ${hora}`;
 }
 
 if (btnGuardar) {
@@ -235,8 +260,8 @@ for (let i = 0; i <= numIntervalos; i++) {
 // X labels
 for (let i = 0; i < lista.length; i++) {
     const x = margen + (lista.length > 1 ? i * (ancho / (lista.length - 1)) : ancho / 2);
-    const fecha = lista[i].fecha || '';
-    const fechaCorta = fecha.split(' ')[0] || '';
+    const fechaFormateada = formatDateWithDay(lista[i].fecha || '');
+    const fechaCorta = fechaFormateada.split(' ').slice(0, 2).join(' ') || '';
     svg.innerHTML += `<text x="${x}" y="${margen + alto + 25}" text-anchor="middle" font-size="11" fill="#a0d4ff" font-weight="500">${fechaCorta}</text>`;
 }
 
@@ -293,9 +318,12 @@ function renderHistorialTable() {
       else if (diferencia < 0) priceColorClass = 'precio-bajada';
     }
 
+    // Format fecha with day of week
+    const fechaConDia = formatDateWithDay(entrada.fecha || '');
+
     htmlTabla += `
       <tr>
-        <td>${entrada.fecha || ''}</td>
+        <td>${fechaConDia}</td>
         <td class="${priceColorClass}">${entrada.vale != null ? entrada.vale : '-'}</td>
         <td>${entrada.efectivo != null ? entrada.efectivo : '-'}</td>
         <td>${entrada.precioGame != null ? entrada.precioGame : '-'}</td>
